@@ -1,0 +1,13 @@
+{
+  "server": {
+    "private_key": "a26e5d2be14d3549f8e57b63e38beab8adb7a04b0b9a3622d457101a843d12e6",
+    "public_key": "04c8ac05335e65c47de8e484eef694187f07fbdbe2f416a456da13028688e456333df02dcfb15dd427157a35ab2511840e157442db41807076e543e160689b7e7b"
+  },
+  "registered_clients": [
+    {
+      "serial_id": "TEST-CLIENT-001",
+      "serial_id_hex": "544553542d434c49454e542d303031",
+      "public_key": "048caa7a53c68d36953400094faabd5fb007cf6c308eaf9cd5abee7b0dbb91b6708bd566f71d7d3027fc06a4c84b791aebe1bf8dacb68df88ec84104e98440b665"
+    }
+  ]
+}

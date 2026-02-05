@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package cypherock;
+
+// ============================================
+// AUTHENTICATION MESSAGES
+// ============================================
+
+// Step 1: Client -> Server (Initial Auth Request)
+message AuthRequest {
+    bytes serial_id = 1;              // Client's serial identifier
+    bytes serial_id_hash = 2;         // SHA256(serial_id)
+    bytes signature = 3;              // ECDSA signature of serial_id_hash
+}
+
+// Step 2: Server -> Client (Challenge)
+message AuthChallenge {
+    bytes random_bytes = 1;           // 32-byte random challenge
+    bytes signature = 2;              // Server's ECDSA signature of random_bytes
+}
+
+// Step 3: Client -> Server (Challenge Response)
+message AuthResponse {
+    bytes random_bytes = 1;           // Echo back the random bytes
+    bytes signature = 2;              // Client's ECDSA signature of random_bytes
+}
+
+// Step 4: Server -> Client (Auth Result)
+message AuthResult {
+    bool success = 1;
+    string message = 2;
+}
+
+// ============================================
+// RANGE PROOF MESSAGES
+// ============================================
+
+// ECC Point representation
+message ECCPoint {
+    bytes x = 1;                      // 32 bytes
+    bytes y = 2;                      // 32 bytes
+}
+
+// Pedersen Commitment
+message PedersenCommitment {
+    ECCPoint point = 1;
+}
+
+// Four Square Decomposition Commitments
+message FourSquareCommitments {
+    PedersenCommitment c0 = 1;        // (x0^2) * G + r0 * H
+    PedersenCommitment c1 = 2;        // (x1^2) * G + r1 * H
+    PedersenCommitment c2 = 3;        // (x2^2) * G + r2 * H
+    PedersenCommitment c3 = 4;        // (x3^2) * G + r3 * H
+}
+
+// Range Bound Commitments for proving x in [a, b]
+message RangeBoundCommitments {
+    PedersenCommitment c_upper = 1;   // (b - x) * G - r * H
+    PedersenCommitment c_lower = 2;   // (x - a) * G + r * H
+}
+
+// Complete Range Proof Request (Client -> Server)
+message RangeProofRequest {
+    // Range parameters
+    uint64 min_value = 1;             // 'a' - lower bound
+    uint64 max_value = 2;             // 'b' - upper bound
+    uint32 bit_length = 3;            // 'n' - bit length (e.g., 32)
+
+    // Main commitment: C = v * G + r * H
+    PedersenCommitment value_commitment = 4;
+
+    // Four square decomposition commitments
+    FourSquareCommitments square_commitments = 5;
+
+    // Range bound commitments
+    RangeBoundCommitments bound_commitments = 6;
+}
+
+// Range Proof Response (Server -> Client)
+message RangeProofResponse {
+    bool valid = 1;
+    string message = 2;
+    uint64 verified_min = 3;
+    uint64 verified_max = 4;
+    uint32 verified_bit_length = 5;
+}
+
+// ============================================
+// WRAPPER MESSAGE (For message type dispatch)
+// ============================================
+
+enum MessageType {
+    MSG_UNKNOWN = 0;
+    MSG_AUTH_REQUEST = 1;
+    MSG_AUTH_CHALLENGE = 2;
+    MSG_AUTH_RESPONSE = 3;
+    MSG_AUTH_RESULT = 4;
+    MSG_RANGE_PROOF_REQUEST = 5;
+    MSG_RANGE_PROOF_RESPONSE = 6;
+    MSG_ERROR = 7;
+}
+
+message Envelope {
+    MessageType type = 1;
+    bytes payload = 2;                // Serialized inner message
+}
+
+message ErrorMessage {
+    uint32 code = 1;
+    string description = 2;
+}

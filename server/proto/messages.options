@@ -1,0 +1,14 @@
+* max_size:64
+cypherock.AuthRequest.serial_id max_size:64
+cypherock.AuthRequest.serial_id_hash max_size:32
+cypherock.AuthRequest.signature max_size:64
+cypherock.AuthChallenge.random_bytes max_size:32
+cypherock.AuthChallenge.signature max_size:64
+cypherock.AuthResponse.random_bytes max_size:32
+cypherock.AuthResponse.signature max_size:64
+cypherock.AuthResult.message max_size:128
+cypherock.ECCPoint.x max_size:32
+cypherock.ECCPoint.y max_size:32
+cypherock.RangeProofResponse.message max_size:128
+cypherock.Envelope.payload max_size:2048
+cypherock.ErrorMessage.description max_size:128
